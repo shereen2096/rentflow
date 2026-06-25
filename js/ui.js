@@ -184,6 +184,7 @@ function handleAuthChange(user) {
 }
 
 function showAuthPage() {
+  showLoader(false);
   const appShell = document.getElementById('app-root');
   if (appShell) appShell.style.display = 'none';
   
