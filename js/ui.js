@@ -1026,12 +1026,35 @@ function renderPaymentsTable() {
   const statusVal = activeFilters.payments.status;
   const locationVal = activeFilters.payments.location;
   
-  let list = payments;
-  
-  if (user.role === 'property_admin') {
-    const validPropIds = properties.filter(p => p.locationId === user.assignedLocationId).map(p => p.id);
-    list = list.filter(p => validPropIds.includes(p.propertyId));
+ let list = payments;
+
+// Tenant can only see their own payments
+if (user.role === 'tenant') {
+  const tenantRecord = tenants.find(
+    t => t.email.toLowerCase() === user.email.toLowerCase()
+  );
+
+  if (tenantRecord) {
+    list = list.filter(
+      p => p.tenantId === tenantRecord.id
+    );
+  } else {
+    list = [];
   }
+}
+
+// Property Admin can only see payments in their location
+else if (user.role === 'property_admin') {
+  const validPropIds = properties
+    .filter(p => p.locationId === user.assignedLocationId)
+    .map(p => p.id);
+
+  list = list.filter(
+    p => validPropIds.includes(p.propertyId)
+  );
+}
+
+// Super Admin sees everything
   
   // Search filter
   if (searchVal) {
