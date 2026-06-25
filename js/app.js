@@ -1,7 +1,4 @@
-// RentFlow main entry point bootstrapping JS module imports.
-
-import { initAuthListener } from './auth.js';
-import './ui.js';
+// RentFlow main entry point bootstrapping.
 
 // Boot application authentication monitor
-initAuthListener();
+window.RentFlowAuth.initAuthListener();

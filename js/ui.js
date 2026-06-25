@@ -1,15 +1,15 @@
 // RentFlow Frontend UI & Router Controller
 // Syncs UI states, renders tables/charts, controls modals, routes pages, and enforces RBAC rules.
 
-import { 
+const { 
   onAuthStateChanged, 
   signIn, 
   signOutUser, 
   sendPasswordReset, 
   getCurrentUser 
-} from './auth.js';
+} = window.RentFlowAuth;
 
-import { 
+const { 
   subscribeToCollection, 
   addDocument, 
   updateDocument, 
@@ -18,17 +18,17 @@ import {
   exportDatabaseBackup, 
   restoreDatabaseBackup,
   useMock
-} from './db.js';
+} = window.RentFlowDb;
 
-import { 
+const { 
   sendEmailReminder, 
   sendWhatsAppReminder 
-} from './reminders.js';
+} = window.RentFlowReminders;
 
-import { 
+const { 
   exportToCSV, 
   printReceipt 
-} from './export.js';
+} = window.RentFlowExport;
 
 // --- APPLICATION STATE CACHE ---
 let locations = [];
