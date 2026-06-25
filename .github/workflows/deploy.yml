@@ -1,0 +1,39 @@
+name: RentFlow Deployment CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  build-and-verify:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Verify Project Structure
+        run: |
+          echo "Verifying RentFlow code files structure..."
+          test -f index.html
+          test -d css
+          test -d js
+          test -f css/styles.css
+          test -f css/components.css
+          test -f css/dashboard.css
+          test -f js/app.js
+          test -f js/firebase-config.js
+          test -f js/auth.js
+          test -f js/db.js
+          test -f js/reminders.js
+          test -f js/export.js
+          test -f js/ui.js
+          echo "All structural files are verified!"
+          
+      - name: Deploy Status Report
+        run: |
+          echo "CI/CD check passed successfully. Ready for deployment on GitHub Pages, Vercel, Netlify, or Firebase Hosting."

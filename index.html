@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RentFlow - Rental Property Management System</title>
+  
+  <!-- CSS Stylesheets -->
+  <link rel="stylesheet" href="./css/styles.css">
+  <link rel="stylesheet" href="./css/components.css">
+  <link rel="stylesheet" href="./css/dashboard.css">
+  
+  <!-- Remix Icon Pack -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css">
+  
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <!-- LOADING OVERLAY -->
+  <div class="loading-overlay" id="loading-overlay">
+    <div class="spinner"></div>
+    <span style="font-weight: 600; color: var(--text-primary);">Syncing database...</span>
+  </div>
+
+  <!-- AUTHENTICATION CONTAINER (SPA LOGIN / PASS RESET OVERLAY) -->
+  <div class="auth-container" id="auth-view" style="display: flex;">
+    <div class="auth-card">
+      <div style="display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 30px;">
+        <div class="logo-icon" style="width: 44px; height: 44px; font-size: 24px;">R</div>
+        <span class="logo-text" style="font-size: 26px;">RentFlow</span>
+      </div>
+      <div id="auth-form-box">
+        <!-- Forms dynamically injected by auth.js / ui.js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP SHELL -->
+  <div id="app-root" style="display: none;">
+    
+    <!-- SIDEBAR NAVIGATION -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo-icon">R</div>
+        <span class="logo-text">RentFlow</span>
+      </div>
+      
+      <ul class="sidebar-menu">
+        <li>
+          <a href="#dashboard" class="sidebar-link active">
+            <i class="ri-dashboard-line"></i> Dashboard
+          </a>
+        </li>
+        <li>
+          <a href="#locations" class="sidebar-link admin-only">
+            <i class="ri-map-pin-line"></i> Locations
+          </a>
+        </li>
+        <li>
+          <a href="#properties" class="sidebar-link admin-only">
+            <i class="ri-home-4-line"></i> Properties
+          </a>
+        </li>
+        <li>
+          <a href="#tenants" class="sidebar-link admin-only">
+            <i class="ri-group-line"></i> Tenants
+          </a>
+        </li>
+        <li>
+          <a href="#payments" class="sidebar-link">
+            <i class="ri-wallet-line"></i> Payments
+          </a>
+        </li>
+        <li>
+          <a href="#reports" class="sidebar-link admin-only">
+            <i class="ri-line-chart-line"></i> Reports
+          </a>
+        </li>
+        <li>
+          <a href="#settings" class="sidebar-link">
+            <i class="ri-settings-4-line"></i> Settings
+          </a>
+        </li>
+      </ul>
+      
+      <div class="sidebar-footer">
+        <div class="user-profile-sm">
+          <div class="user-avatar" id="user-profile-avatar">A</div>
+          <div class="user-info-sm">
+            <h4 id="user-profile-name">Admin User</h4>
+            <span id="user-profile-role">Super Admin</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CONTENT WRAPPER -->
+    <main id="main-content">
+      
+      <!-- TOP STATUS BAR -->
+      <header class="top-bar">
+        <div class="top-bar-left">
+          <button class="icon-btn menu-toggle" title="Toggle Navigation">
+            <i class="ri-menu-2-line"></i>
+          </button>
+        </div>
+        
+        <div class="top-bar-right">
+          <!-- Light/Dark Mode Switcher -->
+          <button class="icon-btn theme-switch" title="Toggle Theme Mode">
+            <i class="ri-moon-line"></i>
+          </button>
+          
+          <!-- Notifications Bell -->
+          <button class="icon-btn" title="Notifications Center">
+            <i class="ri-notification-3-line"></i>
+            <span class="badge" id="notif-badge" style="display: none;">0</span>
+          </button>
+          
+          <!-- Log Out Anchor -->
+          <button class="icon-btn" title="Sign Out" onclick="triggerLogout()">
+            <i class="ri-logout-box-line"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- NOTIFICATION DRAWER -->
+      <div class="notification-drawer" id="notif-drawer">
+        <div class="notification-drawer-header">
+          <h3 style="margin: 0; font-size: 18px;">Notifications</h3>
+          <div style="display: flex; gap: 10px;">
+            <button class="btn btn-secondary btn-sm" onclick="clearAllNotifications()" style="padding: 6px 12px; font-size: 11px;">Clear All</button>
+            <button class="icon-btn" id="close-notif-drawer"><i class="ri-close-line"></i></button>
+          </div>
+        </div>
+        <div class="notification-list" id="notif-list-container">
+          <!-- Dynamic notifications loaded here -->
+        </div>
+      </div>
+
+      <!-- APP SCREENS CONTAINER (SPA VIEWS) -->
+      
+      <!-- 1. DASHBOARD VIEW -->
+      <section class="view-section active" id="dashboard-view">
+        <!-- Rendered dynamically by ui.js -->
+      </section>
+
+      <!-- 2. LOCATIONS VIEW -->
+      <section class="view-section" id="locations-view">
+        <div class="control-bar">
+          <h1 class="page-title" style="margin: 0;">Multi-Location Management</h1>
+          <button class="btn btn-primary super-admin-only" onclick="openLocationModal()">
+            <i class="ri-add-line"></i> Add Location
+          </button>
+        </div>
+        <div class="locations-grid" id="locations-container">
+          <!-- Populated by ui.js -->
+        </div>
+      </section>
+
+      <!-- 3. PROPERTIES VIEW -->
+      <section class="view-section" id="properties-view">
+        <div class="control-bar">
+          <h1 class="page-title" style="margin: 0;">Properties & Space</h1>
+          <button class="btn btn-primary" onclick="openPropertyModal()">
+            <i class="ri-add-line"></i> Add Property
+          </button>
+        </div>
+        
+        <!-- SEARCH & FILTERS -->
+        <div class="control-bar" style="background-color: var(--bg-secondary); padding: 15px; border-radius: var(--card-radius); border: 1px solid var(--border-color);">
+          <div class="search-box">
+            <i class="ri-search-line"></i>
+            <input type="text" id="property-search" placeholder="Search by name, house number...">
+          </div>
+          <div class="filters-box">
+            <select class="form-control" id="property-filter-status" style="width: 150px; height: 44px; padding: 0 10px;">
+              <option value="all">All Status</option>
+              <option value="occupied">Occupied</option>
+              <option value="vacant">Vacant</option>
+              <option value="maintenance">Maintenance</option>
+            </select>
+            <select class="form-control" id="property-filter-location" style="width: 180px; height: 44px; padding: 0 10px;">
+              <option value="all">All Locations</option>
+            </select>
+          </div>
+        </div>
+        
+        <!-- DATA TABLE -->
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>House No</th>
+                <th>Building Name</th>
+                <th>Location</th>
+                <th>Floor</th>
+                <th>Rent Rate</th>
+                <th>Status</th>
+                <th>Current Tenant</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="properties-table-body">
+              <!-- Load from db -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 4. TENANTS VIEW -->
+      <section class="view-section" id="tenants-view">
+        <div class="control-bar">
+          <h1 class="page-title" style="margin: 0;">Tenant Lease Records</h1>
+          <button class="btn btn-primary" onclick="openTenantModal()">
+            <i class="ri-user-add-line"></i> Check In Tenant
+          </button>
+        </div>
+        
+        <!-- SEARCH & FILTERS -->
+        <div class="control-bar" style="background-color: var(--bg-secondary); padding: 15px; border-radius: var(--card-radius); border: 1px solid var(--border-color);">
+          <div class="search-box">
+            <i class="ri-search-line"></i>
+            <input type="text" id="tenant-search" placeholder="Search by name, phone...">
+          </div>
+          <div class="filters-box">
+            <select class="form-control" id="tenant-filter-status" style="width: 150px; height: 44px; padding: 0 10px;">
+              <option value="all">All Status</option>
+              <option value="active">Active Lease</option>
+              <option value="inactive">Inactive</option>
+            </select>
+            <select class="form-control" id="tenant-filter-location" style="width: 180px; height: 44px; padding: 0 10px;">
+              <option value="all">All Locations</option>
+            </select>
+          </div>
+        </div>
+        
+        <!-- DATA TABLE -->
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Full Name</th>
+                <th>Contact</th>
+                <th>Assigned Unit</th>
+                <th>Due Date</th>
+                <th>Joining Date</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tenants-table-body">
+              <!-- Load from db -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 5. PAYMENTS VIEW -->
+      <section class="view-section" id="payments-view">
+        <div class="control-bar">
+          <h1 class="page-title" style="margin: 0;">Rent Payments & Invoices</h1>
+          <button class="btn btn-primary admin-only" onclick="openPaymentModal()">
+            <i class="ri-add-line"></i> Create Monthly Bill
+          </button>
+        </div>
+        
+        <!-- SEARCH & FILTERS -->
+        <div class="control-bar" style="background-color: var(--bg-secondary); padding: 15px; border-radius: var(--card-radius); border: 1px solid var(--border-color);">
+          <div class="search-box">
+            <i class="ri-search-line"></i>
+            <input type="text" id="payment-search" placeholder="Search by tenant name...">
+          </div>
+          <div class="filters-box">
+            <select class="form-control" id="payment-filter-status" style="width: 150px; height: 44px; padding: 0 10px;">
+              <option value="all">All Status</option>
+              <option value="paid">Paid</option>
+              <option value="pending">Pending</option>
+              <option value="overdue">Overdue</option>
+            </select>
+            <select class="form-control" id="payment-filter-location" style="width: 180px; height: 44px; padding: 0 10px;">
+              <option value="all">All Locations</option>
+            </select>
+          </div>
+        </div>
+        
+        <!-- DATA TABLE -->
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Bill ID</th>
+                <th>Tenant</th>
+                <th>Assigned Unit</th>
+                <th>Billing Cycle</th>
+                <th>Total Due</th>
+                <th>Date Paid</th>
+                <th>Payment Mode</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="payments-table-body">
+              <!-- Load from db -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 6. REPORTS VIEW -->
+      <section class="view-section" id="reports-view">
+        <div class="control-bar">
+          <h1 class="page-title" style="margin: 0;">Financial Reports & Analytics</h1>
+          <button class="btn btn-secondary" onclick="exportReportsCSV()">
+            <i class="ri-file-excel-line"></i> Export CSV Spreadsheet
+          </button>
+        </div>
+        
+        <!-- REVENUE ANALYTICS BY LOCATION -->
+        <div class="table-wrapper">
+          <div style="padding: 20px 24px; border-bottom: 1px solid var(--border-color);">
+            <h3 class="chart-title">Revenue & Occupancy Summary by Building</h3>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Location</th>
+                <th>Address</th>
+                <th>Total Units</th>
+                <th>Occupied</th>
+                <th>Vacant</th>
+                <th>Maintenance</th>
+                <th>Expected Revenue</th>
+                <th>Occupancy Rate</th>
+              </tr>
+            </thead>
+            <tbody id="reports-table-body">
+              <!-- Dynamically mapped from db -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 7. SETTINGS VIEW -->
+      <section class="view-section" id="settings-view">
+        <h1 class="page-title">Configurations & Profile Settings</h1>
+        
+        <div class="charts-grid" style="grid-template-columns: 1fr;">
+          <!-- DATABASE CONTROL -->
+          <div class="chart-card">
+            <h3 class="chart-title"><i class="ri-database-2-line"></i> Local Backup & Restore Operations</h3>
+            <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 15px;">Export your configurations, tenants list, locations, and invoices as a backup file, or restore existing datasets.</p>
+            <div style="display: flex; gap: 15px;">
+              <button class="btn btn-secondary" id="settings-backup-btn"><i class="ri-download-line"></i> Export Database Backup</button>
+              <button class="btn btn-primary" id="settings-restore-btn"><i class="ri-upload-line"></i> Restore Database Backup</button>
+              <input type="file" id="settings-restore-file" style="display: none;" accept=".json">
+            </div>
+          </div>
+          
+          <!-- FIREBASE INTEGRATION CARD -->
+          <div class="chart-card" id="settings-firebase-panel">
+            <h3 class="chart-title"><i class="ri-google-fill"></i> Firebase SDK Integrations Override</h3>
+            <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 15px;">Overwrite local settings to connect with your production Firestore, Auth, and Storage keys.</p>
+            
+            <form id="settings-firebase-form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>API Key</label>
+                  <input type="text" class="form-control" id="set-fb-key" placeholder="AIzaSy...">
+                </div>
+                <div class="form-group">
+                  <label>Project ID</label>
+                  <input type="text" class="form-control" id="set-fb-proj" placeholder="rentflow-abcde">
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Auth Domain</label>
+                  <input type="text" class="form-control" id="set-fb-auth" placeholder="rentflow-abcde.firebaseapp.com">
+                </div>
+                <div class="form-group">
+                  <label>Storage Bucket</label>
+                  <input type="text" class="form-control" id="set-fb-bucket" placeholder="rentflow-abcde.appspot.com">
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Messaging Sender ID</label>
+                  <input type="text" class="form-control" id="set-fb-sender" placeholder="1234567890">
+                </div>
+                <div class="form-group">
+                  <label>App ID</label>
+                  <input type="text" class="form-control" id="set-fb-appid" placeholder="1:1234567890:web:123abc456">
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary" style="margin-top: 10px;">Link Firebase Connection</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- --- DIALOG MODALS OVERLAYS --- -->
+  
+  <!-- A. LOCATION MODAL -->
+  <div class="modal-overlay" id="location-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title" id="location-modal-title">Add Location</h3>
+        <button class="icon-btn" onclick="closeModal('location-modal')"><i class="ri-close-line"></i></button>
+      </div>
+      <form id="location-form">
+        <div class="modal-body">
+          <input type="hidden" id="location-id">
+          <div class="form-group">
+            <label>Location Building Name</label>
+            <input type="text" class="form-control" id="location-name" required placeholder="e.g. Green Valley Heights">
+          </div>
+          <div class="form-group">
+            <label>Street Address</label>
+            <input type="text" class="form-control" id="location-address" required placeholder="e.g. 123 Park Avenue, Sector 5">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('location-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Details</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- B. PROPERTY MODAL -->
+  <div class="modal-overlay" id="property-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title" id="property-modal-title">Add Property</h3>
+        <button class="icon-btn" onclick="closeModal('property-modal')"><i class="ri-close-line"></i></button>
+      </div>
+      <form id="property-form">
+        <div class="modal-body">
+          <input type="hidden" id="property-id">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Building/Block Name</label>
+              <input type="text" class="form-control" id="property-name" required placeholder="e.g. Green Valley Heights">
+            </div>
+            <div class="form-group">
+              <label>House/Flat Number</label>
+              <input type="text" class="form-control" id="property-house" required placeholder="e.g. 101">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Floor Level</label>
+              <input type="text" class="form-control" id="property-floor" required placeholder="e.g. 1st">
+            </div>
+            <div class="form-group">
+              <label>Assigned Location</label>
+              <select class="form-control" id="property-location" required></select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Monthly Rent (₹)</label>
+              <input type="number" class="form-control" id="property-rent" required placeholder="15000">
+            </div>
+            <div class="form-group">
+              <label>Advance Deposit (₹)</label>
+              <input type="number" class="form-control" id="property-advance" required placeholder="30000">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Space Status</label>
+            <select class="form-control" id="property-status" required>
+              <option value="vacant">Vacant</option>
+              <option value="occupied">Occupied</option>
+              <option value="maintenance">Maintenance</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('property-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Details</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- C. TENANT CHECK IN MODAL -->
+  <div class="modal-overlay" id="tenant-modal">
+    <div class="modal-content" style="max-width: 700px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="tenant-modal-title">Tenant Check In</h3>
+        <button class="icon-btn" onclick="closeModal('tenant-modal')"><i class="ri-close-line"></i></button>
+      </div>
+      <form id="tenant-form">
+        <div class="modal-body">
+          <input type="hidden" id="tenant-id">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Full Name</label>
+              <input type="text" class="form-control" id="tenant-name" required placeholder="John Doe">
+            </div>
+            <div class="form-group">
+              <label>Email Address</label>
+              <input type="email" class="form-control" id="tenant-email" required placeholder="john@example.com">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Mobile Number</label>
+              <input type="text" class="form-control" id="tenant-mobile" required placeholder="+91 99999 88888">
+            </div>
+            <div class="form-group">
+              <label>WhatsApp Number</label>
+              <input type="text" class="form-control" id="tenant-whatsapp" required placeholder="+91 99999 88888">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Aadhaar Card No</label>
+              <input type="text" class="form-control" id="tenant-aadhaar" required placeholder="1234-5678-9012">
+            </div>
+            <div class="form-group">
+              <label>Occupation</label>
+              <input type="text" class="form-control" id="tenant-occupation" required placeholder="Software Engineer">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Emergency Contact details</label>
+            <input type="text" class="form-control" id="tenant-emergency" required placeholder="Name & Phone">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Joining Date</label>
+              <input type="date" class="form-control" id="tenant-joining" required>
+            </div>
+            <div class="form-group">
+              <label>Rent Due Day of Month</label>
+              <input type="number" class="form-control" id="tenant-due" min="1" max="31" required placeholder="5">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Lease Rent Rate (₹)</label>
+              <input type="number" class="form-control" id="tenant-rent" required placeholder="15000">
+            </div>
+            <div class="form-group">
+              <label>Deposit Paid (₹)</label>
+              <input type="number" class="form-control" id="tenant-deposit" required placeholder="30000">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Assign Property Unit</label>
+              <select class="form-control" id="tenant-property" required></select>
+            </div>
+            <div class="form-group">
+              <label>Lease Status</label>
+              <select class="form-control" id="tenant-status" required>
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('tenant-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Submit Profile</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- D. TRANSFER TENANT MODAL -->
+  <div class="modal-overlay" id="transfer-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title">Transfer Tenant Room</h3>
+        <button class="icon-btn" onclick="closeModal('transfer-modal')"><i class="ri-close-line"></i></button>
+      </div>
+      <form id="transfer-form">
+        <div class="modal-body">
+          <input type="hidden" id="transfer-tenant-id">
+          <div class="form-group">
+            <label>Tenant</label>
+            <input type="text" class="form-control" id="transfer-tenant-name" readonly>
+          </div>
+          <div class="form-group">
+            <label>Select Target Vacant Unit</label>
+            <select class="form-control" id="transfer-new-property" required></select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('transfer-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Process Transfer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- E. BILLING / PAYMENT MODAL (ADMIN) -->
+  <div class="modal-overlay" id="payment-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title" id="payment-modal-title">Create Monthly Bill</h3>
+        <button class="icon-btn" onclick="closeModal('payment-modal')"><i class="ri-close-line"></i></button>
+      </div>
+      <form id="payment-form">
+        <div class="modal-body">
+          <input type="hidden" id="payment-id">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Select Tenant</label>
+              <select class="form-control" id="payment-tenant" required></select>
+            </div>
+            <div class="form-group">
+              <label>Billing Month</label>
+              <input type="month" class="form-control" id="payment-month" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Base Rent (₹)</label>
+              <input type="number" class="form-control" id="payment-base" required>
+            </div>
+            <div class="form-group">
+              <label>Maintenance Charge (₹)</label>
+              <input type="number" class="form-control" id="payment-maintenance" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Service Extras (₹)</label>
+              <input type="number" class="form-control" id="payment-extra" required>
+            </div>
+            <div class="form-group">
+              <label>Discounts Applied (₹)</label>
+              <input type="number" class="form-control" id="payment-discount" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Amount Paid (₹)</label>
+              <input type="number" class="form-control" id="payment-paid-val" required>
+            </div>
+            <div class="form-group">
+              <label>Payment Mode</label>
+              <select class="form-control" id="payment-mode">
+                <option value="">None (Unpaid)</option>
+                <option value="cash">Cash</option>
+                <option value="upi">UPI</option>
+                <option value="bank_transfer">Bank Transfer</option>
+                <option value="credit_card">Credit Card</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Payment Status</label>
+            <select class="form-control" id="payment-status-val" required>
+              <option value="pending">Pending</option>
+              <option value="paid">Paid</option>
+              <option value="overdue">Overdue</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('payment-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Process Invoice</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- F. VERIFY PAYMENT SCREENSHOT MODAL -->
+  <div class="modal-overlay" id="verify-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title">Verify Transaction Screen</h3>
+        <button class="icon-btn" onclick="closeModal('verify-modal')"><i class="ri-close-line"></i></button>
+      </div>
+      <form id="verify-form">
+        <div class="modal-body">
+          <input type="hidden" id="verify-payment-id">
+          <div style="margin-bottom: 15px;">
+            <span>Tenant: </span><strong id="verify-tenant-name">Tenant Name</strong><br>
+            <span>Total Payable: </span><strong id="verify-amount">₹0.00</strong>
+          </div>
+          <div style="width: 100%; height: 260px; background-color: var(--bg-tertiary); display: flex; align-items: center; justify-content: center; border-radius: 8px; overflow: hidden; margin-bottom: 20px;">
+            <img id="verify-screenshot" src="" alt="Payment screenshot proof" style="max-width: 100%; max-height: 100%; object-fit: contain;">
+          </div>
+          <div class="form-group">
+            <label>Verification Action</label>
+            <select class="form-control" id="verify-action" required>
+              <option value="approve">Approve Payment & Close Invoice</option>
+              <option value="reject">Reject Screenshot Proof (Clear Attachment)</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('verify-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Confirm Verification</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- G. TENANT SUBMIT PAYMENT PORTAL MODAL -->
+  <div class="modal-overlay" id="tenant-pay-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title">Submit Rent Payment Details</h3>
+        <button class="icon-btn" onclick="closeModal('tenant-pay-modal')"><i class="ri-close-line"></i></button>
+      </div>
+      <form id="tenant-pay-form">
+        <div class="modal-body">
+          <input type="hidden" id="tenant-pay-id">
+          <div style="margin-bottom: 20px; padding: 15px; border-radius: 8px; background-color: var(--primary-light); color: var(--primary); text-align: center;">
+            <span style="font-size: 14px; font-weight: 500;">Rent Amount Due:</span>
+            <h2 id="tenant-pay-amount" style="font-size: 28px; margin-top: 5px;">₹0.00</h2>
+          </div>
+          <div class="form-group">
+            <label>Payment Channel</label>
+            <select class="form-control" id="tenant-pay-mode" required>
+              <option value="upi">UPI Transfer</option>
+              <option value="bank_transfer">Net Banking / NEFT</option>
+              <option value="credit_card">Debit/Credit Card</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Upload Screenshot Receipt (Mock File attachment)</label>
+            <input type="file" class="form-control" accept="image/*" required>
+            <span style="font-size: 11px; color: var(--text-tertiary); display: block; margin-top: 5px;">Upload a screenshot of your payment confirmation.</span>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('tenant-pay-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Submit Proof</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Javascript Entry Point Module -->
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
