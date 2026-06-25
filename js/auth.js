@@ -142,6 +142,66 @@
     }
   }
 
+  async function signUp(name, email, password, role) {
+    if (config.useMock) {
+      return new Promise((resolve, reject) => {
+        setTimeout(() => {
+          const users = JSON.parse(localStorage.getItem('rentflow_mock_users') || '{}');
+          const emailExists = Object.values(users).some(u => u.email.toLowerCase() === email.toLowerCase());
+          
+          if (emailExists) {
+            reject(new Error("Email address already registered."));
+            return;
+          }
+          
+          const uid = 'user-uid-' + Math.random().toString(36).substring(2, 11);
+          const newUser = {
+            uid: uid,
+            email: email,
+            name: name,
+            role: role,
+            password: password,
+            createdAt: new Date().toISOString()
+          };
+          
+          if (role === 'property_admin') {
+            newUser.assignedLocationId = "loc-a";
+          } else if (role === 'tenant') {
+            newUser.tenantId = 'tenant-' + Math.random().toString(36).substring(2, 7);
+          }
+          
+          users[uid] = newUser;
+          localStorage.setItem('rentflow_mock_users', JSON.stringify(users));
+          
+          const sessionUser = { ...newUser };
+          delete sessionUser.password;
+          
+          localStorage.setItem('rentflow_active_session', JSON.stringify(sessionUser));
+          notifyListeners(sessionUser);
+          resolve(sessionUser);
+        }, 600);
+      });
+    } else {
+      const userCredential = await config.auth.createUserWithEmailAndPassword(email, password);
+      const fbUser = userCredential.user;
+      
+      const userData = {
+        uid: fbUser.uid,
+        name: name,
+        email: email,
+        role: role,
+        createdAt: new Date().toISOString()
+      };
+      
+      if (role === 'property_admin') {
+        userData.assignedLocationId = "loc-a";
+      }
+      
+      await config.db.collection("users").doc(fbUser.uid).set(userData);
+      return fbUser;
+    }
+  }
+
   async function signOutUser() {
     if (config.useMock) {
       localStorage.removeItem('rentflow_active_session');
@@ -182,6 +242,7 @@
     initAuthListener,
     onAuthStateChanged,
     signIn,
+    signUp,
     signOutUser,
     sendPasswordReset,
     getCurrentUser

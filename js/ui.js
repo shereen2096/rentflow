@@ -4,6 +4,7 @@
 const { 
   onAuthStateChanged, 
   signIn, 
+  signUp,
   signOutUser, 
   sendPasswordReset, 
   getCurrentUser 
@@ -221,7 +222,8 @@ function renderAuthForm(mode) {
           <a href="#" id="go-forgot" style="color: var(--primary); font-size: 13px; text-decoration: none; font-weight: 600;">Forgot Password?</a>
         </div>
         
-        <button type="submit" class="btn btn-primary" style="width: 100%; height: 48px;">Sign In</button>
+        <button type="submit" class="btn btn-primary" style="width: 100%; height: 48px; margin-bottom: 16px;">Sign In</button>
+        <button type="button" id="go-register" class="btn btn-secondary" style="width: 100%; height: 48px;">Create New Account</button>
       </form>
       
       <div style="margin-top: 24px; text-align: center; font-size: 13px; color: var(--text-tertiary);">
@@ -251,6 +253,64 @@ function renderAuthForm(mode) {
     document.getElementById('go-forgot').addEventListener('click', (e) => {
       e.preventDefault();
       renderAuthForm('forgot');
+    });
+    
+    document.getElementById('go-register').addEventListener('click', (e) => {
+      e.preventDefault();
+      renderAuthForm('register');
+    });
+  } else if (mode === 'register') {
+    formBox.innerHTML = `
+      <h2 style="font-size: 26px; margin-bottom: 8px;">Create Account</h2>
+      <p style="color: var(--text-secondary); margin-bottom: 24px; font-size: 14px;">Sign up to RentFlow management.</p>
+      
+      <form id="register-form">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" class="form-control" id="register-name" required placeholder="e.g. John Doe">
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" class="form-control" id="register-email" required placeholder="e.g. john@example.com">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" class="form-control" id="register-password" required minlength="6" placeholder="Min 6 characters">
+        </div>
+        <div class="form-group">
+          <label>Account Role</label>
+          <select class="form-control" id="register-role" required>
+            <option value="tenant">Tenant / Leaseholder</option>
+            <option value="property_admin">Property Manager</option>
+            <option value="super_admin">Super Admin</option>
+          </select>
+        </div>
+        
+        <button type="submit" class="btn btn-primary" style="width: 100%; height: 48px; margin-bottom: 16px;">Sign Up</button>
+        <button type="button" id="go-login" class="btn btn-secondary" style="width: 100%; height: 48px;">Back to Login</button>
+      </form>
+    `;
+    
+    document.getElementById('register-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('register-name').value;
+      const email = document.getElementById('register-email').value;
+      const pass = document.getElementById('register-password').value;
+      const role = document.getElementById('register-role').value;
+      
+      showLoader(true);
+      try {
+        await signUp(name, email, pass, role);
+        alert("Account created successfully!");
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        showLoader(false);
+      }
+    });
+    
+    document.getElementById('go-login').addEventListener('click', () => {
+      renderAuthForm('login');
     });
   } else {
     // Forgot Password Form
